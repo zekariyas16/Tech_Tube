@@ -97,7 +97,14 @@ public class MainActivity extends AppCompatActivity {
 
                 if (response.isSuccessful() && response.body() != null) {
 
-                    videoList.addAll(response.body().getItems());
+                    List<VideoItem> newVideos = response.body().getItems();
+
+                    for (VideoItem video : newVideos) {
+                        if (isValidVideo(video)) {
+                            videoList.add(video);
+                        }
+                    }
+
                     adapter.notifyDataSetChanged();
 
                     nextPageToken = response.body().getNextPageToken();
@@ -114,4 +121,29 @@ public class MainActivity extends AppCompatActivity {
             }
         });
     }
+    private boolean isValidVideo(VideoItem video) {
+
+        if (video == null) return false;
+
+        // Check snippet
+        if (video.getSnippet() == null) return false;
+
+        if (video.getSnippet().getThumbnails() == null) return false;
+
+        String thumbnailUrl = video.getSnippet()
+                .getThumbnails()
+                .getBestThumbnailUrl();
+
+        if (thumbnailUrl == null || thumbnailUrl.isEmpty())
+            return false;
+
+        // Check statistics
+        if (video.getStatistics() == null) return false;
+
+        if (video.getStatistics().getViewCount() == null)
+            return false;
+
+        return true;
+    }
+
 }
