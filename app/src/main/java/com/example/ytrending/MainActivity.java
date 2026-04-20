@@ -19,6 +19,11 @@ import java.util.List;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import java.util.Locale;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -31,11 +36,64 @@ public class MainActivity extends AppCompatActivity {
 
     private boolean isLoading = false;
     private boolean isLastPage = false;
+    private Spinner spinnerCountry;
+    private String selectedCountryCode = "US";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Log.d("COUNTRY_CODE", getUserCountryCode());
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        spinnerCountry = findViewById(R.id.spinnerCountry);
+
+        final String[] countryNames = {
+                "United States",
+                "Ethiopia",
+                "India",
+                "United Kingdom",
+                "Nigeria",
+                "Morocco",
+                "Japan",
+                "South Korea"
+        };
+
+        final String[] countryCodes = {
+                "US",
+                "ET",
+                "IN",
+                "GB",
+                "NG",
+                "MA",
+                "JP",
+                "KR"
+        };
+
+        ArrayAdapter<String> adapterSpinner =
+                new ArrayAdapter<>(this,
+                        android.R.layout.simple_spinner_dropdown_item,
+                        countryNames);
+
+        spinnerCountry.setAdapter(adapterSpinner);
+        spinnerCountry.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+
+                selectedCountryCode = countryCodes[position];
+
+                // Reset list
+                videoList.clear();
+                adapter.notifyDataSetChanged();
+
+                nextPageToken = null;
+                isLastPage = false;
+
+                fetchTrendingVideos(null);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
 
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -83,7 +141,7 @@ public class MainActivity extends AppCompatActivity {
         Call<YouTubeResponse> call = service.getTrendingVideos(
                 "snippet,statistics",
                 "mostPopular",
-                "US",
+                selectedCountryCode,
                 10,
                 pageToken,
                 API_KEY
@@ -145,5 +203,16 @@ public class MainActivity extends AppCompatActivity {
 
         return true;
     }
+    private String getUserCountryCode() {
+
+        String countryCode = Locale.getDefault().getCountry();
+
+        if (countryCode == null || countryCode.isEmpty()) {
+            return "US"; // fallback
+        }
+
+        return countryCode;
+    }
+
 
 }

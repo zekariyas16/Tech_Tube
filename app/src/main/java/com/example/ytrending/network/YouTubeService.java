@@ -1,6 +1,5 @@
 package com.example.ytrending.network;
 
-
 import com.example.ytrending.model.YouTubeResponse;
 
 import retrofit2.Call;
