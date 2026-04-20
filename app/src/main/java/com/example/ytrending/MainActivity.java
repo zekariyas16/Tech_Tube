@@ -29,6 +29,9 @@ public class MainActivity extends AppCompatActivity {
     private List<VideoItem> videoList = new ArrayList<>();
     private String nextPageToken = null;
 
+    private boolean isLoading = false;
+    private boolean isLastPage = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -39,11 +42,39 @@ public class MainActivity extends AppCompatActivity {
 
         adapter = new VideoAdapter(this, videoList);
         recyclerView.setAdapter(adapter);
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
 
+            @Override
+            public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+                super.onScrolled(recyclerView, dx, dy);
+
+                LinearLayoutManager layoutManager =
+                        (LinearLayoutManager) recyclerView.getLayoutManager();
+
+                if (layoutManager == null) return;
+
+                int visibleItemCount = layoutManager.getChildCount();
+                int totalItemCount = layoutManager.getItemCount();
+                int firstVisibleItemPosition = layoutManager.findFirstVisibleItemPosition();
+
+                if (!isLoading && !isLastPage) {
+
+                    if ((visibleItemCount + firstVisibleItemPosition) >= totalItemCount
+                            && firstVisibleItemPosition >= 0) {
+
+                        fetchTrendingVideos(nextPageToken);
+                    }
+                }
+            }
+        });
         fetchTrendingVideos(null);
     }
 
     private void fetchTrendingVideos(String pageToken) {
+
+        if (isLoading) return;
+
+        isLoading = true;
 
         YouTubeService service = RetrofitClient
                 .getClient()
@@ -62,18 +93,24 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<YouTubeResponse> call, Response<YouTubeResponse> response) {
 
+                isLoading = false;
+
                 if (response.isSuccessful() && response.body() != null) {
 
                     videoList.addAll(response.body().getItems());
                     adapter.notifyDataSetChanged();
 
                     nextPageToken = response.body().getNextPageToken();
+
+                    if (nextPageToken == null) {
+                        isLastPage = true;
+                    }
                 }
             }
 
             @Override
             public void onFailure(Call<YouTubeResponse> call, Throwable t) {
-                Log.e("API_ERROR", t.getMessage());
+                isLoading = false;
             }
         });
     }
