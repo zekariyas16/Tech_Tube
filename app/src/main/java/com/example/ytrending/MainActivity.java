@@ -24,6 +24,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -38,6 +39,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean isLastPage = false;
     private Spinner spinnerCountry;
     private String selectedCountryCode = "US";
+    private SwipeRefreshLayout swipeRefreshLayout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +47,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         spinnerCountry = findViewById(R.id.spinnerCountry);
+        swipeRefreshLayout = findViewById(R.id.swipeRefresh);
 
         final String[] countryNames = {
                 "United States",
@@ -125,6 +128,18 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         });
+        swipeRefreshLayout.setOnRefreshListener(() -> {
+
+            // Reset everything
+            videoList.clear();
+            adapter.notifyDataSetChanged();
+
+            nextPageToken = null;
+            isLastPage = false;
+
+            fetchTrendingVideos(null);
+        });
+
         fetchTrendingVideos(null);
     }
 
@@ -171,11 +186,13 @@ public class MainActivity extends AppCompatActivity {
                         isLastPage = true;
                     }
                 }
+                swipeRefreshLayout.setRefreshing(false);
             }
 
             @Override
             public void onFailure(Call<YouTubeResponse> call, Throwable t) {
                 isLoading = false;
+                swipeRefreshLayout.setRefreshing(false);
             }
         });
     }
