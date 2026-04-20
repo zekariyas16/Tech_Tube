@@ -18,6 +18,12 @@ import com.example.ytrending.model.VideoItem;
 import java.util.List;
 import android.content.Intent;
 import android.net.Uri;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
 public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHolder> {
 
     private Context context;
@@ -53,6 +59,45 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
 
         } catch (Exception e) {
             return viewCountStr; // fallback
+        }
+    }
+
+    private String getTimeAgo(String publishedAt) {
+
+        try {
+            SimpleDateFormat sdf =
+                    new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault());
+            sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
+
+            Date videoDate = sdf.parse(publishedAt);
+            long videoTime = videoDate.getTime();
+            long currentTime = System.currentTimeMillis();
+
+            long diff = currentTime - videoTime;
+
+            long seconds = diff / 1000;
+            long minutes = seconds / 60;
+            long hours = minutes / 60;
+            long days = hours / 24;
+
+            if (days > 365) {
+                return (days / 365) + " years ago";
+            } else if (days > 30) {
+                return (days / 30) + " months ago";
+            } else if (days > 7) {
+                return (days / 7) + " weeks ago";
+            } else if (days > 0) {
+                return days + " days ago";
+            } else if (hours > 0) {
+                return hours + " hours ago";
+            } else if (minutes > 0) {
+                return minutes + " minutes ago";
+            } else {
+                return "Just now";
+            }
+
+        } catch (ParseException e) {
+            return "";
         }
     }
 
@@ -116,6 +161,13 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
                 context.startActivity(webIntent);
             }
         });
+
+        if (video.getSnippet() != null &&
+                video.getSnippet().getPublishedAt() != null) {
+
+            String timeAgo = getTimeAgo(video.getSnippet().getPublishedAt());
+            holder.tvPublished.setText(timeAgo);
+        }
     }
 
     @Override
@@ -127,6 +179,7 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
 
         ImageView imgThumbnail;
         TextView tvTitle, tvChannel, tvViews;
+        TextView tvPublished;
 
         public VideoViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -135,6 +188,7 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
             tvTitle = itemView.findViewById(R.id.tvTitle);
             tvChannel = itemView.findViewById(R.id.tvChannel);
             tvViews = itemView.findViewById(R.id.tvViews);
+            tvPublished = itemView.findViewById(R.id.tvPublished);
         }
     }
 }
