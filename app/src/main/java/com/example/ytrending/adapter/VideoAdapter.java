@@ -40,13 +40,35 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
 
         VideoItem video = videoList.get(position);
 
-        holder.tvTitle.setText(video.getSnippet().getTitle());
-        holder.tvChannel.setText(video.getSnippet().getChannelTitle());
-        holder.tvViews.setText("Views: " + video.getStatistics().getViewCount());
 
-        Glide.with(context)
-                .load(video.getSnippet().getThumbnails().getMedium().getUrl())
-                .into(holder.imgThumbnail);
+        if (video.getSnippet() != null) {
+
+            holder.tvTitle.setText(video.getSnippet().getTitle());
+            holder.tvChannel.setText(video.getSnippet().getChannelTitle());
+
+            if (video.getSnippet().getThumbnails() != null) {
+
+                String imageUrl = video.getSnippet()
+                        .getThumbnails()
+                        .getBestThumbnailUrl();
+
+                if (imageUrl != null) {
+                    Glide.with(context)
+                            .load(imageUrl)
+                            .placeholder(R.drawable.ic_launcher_background) // temporary placeholder
+                            .into(holder.imgThumbnail);
+                }
+            }
+        }
+
+        if (video.getStatistics() != null &&
+                video.getStatistics().getViewCount() != null) {
+
+            holder.tvViews.setText("Views: " +
+                    video.getStatistics().getViewCount());
+        } else {
+            holder.tvViews.setText("Views: Not available");
+        }
     }
 
     @Override
