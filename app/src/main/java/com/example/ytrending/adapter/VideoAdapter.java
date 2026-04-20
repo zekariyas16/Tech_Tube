@@ -16,7 +16,8 @@ import com.example.ytrending.R;
 import com.example.ytrending.model.VideoItem;
 
 import java.util.List;
-
+import android.content.Intent;
+import android.net.Uri;
 public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHolder> {
 
     private Context context;
@@ -33,6 +34,26 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
         View view = LayoutInflater.from(context)
                 .inflate(R.layout.item_video, parent, false);
         return new VideoViewHolder(view);
+    }
+
+    private String formatViews(String viewCountStr) {
+
+        try {
+            long views = Long.parseLong(viewCountStr);
+
+            if (views >= 1_000_000_000) {
+                return String.format("%.1fB", views / 1_000_000_000.0);
+            } else if (views >= 1_000_000) {
+                return String.format("%.1fM", views / 1_000_000.0);
+            } else if (views >= 1_000) {
+                return String.format("%.1fK", views / 1_000.0);
+            } else {
+                return String.valueOf(views);
+            }
+
+        } catch (Exception e) {
+            return viewCountStr; // fallback
+        }
     }
 
     @Override
@@ -64,11 +85,37 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
         if (video.getStatistics() != null &&
                 video.getStatistics().getViewCount() != null) {
 
-            holder.tvViews.setText("Views: " +
-                    video.getStatistics().getViewCount());
+            String rawViews = video.getStatistics().getViewCount();
+            String formattedViews = formatViews(rawViews);
+
+            holder.tvViews.setText("Views: " + formattedViews);
+
         } else {
             holder.tvViews.setText("Views: Not available");
         }
+
+        holder.itemView.setOnClickListener(v -> {
+
+            String videoId = video.getId();
+
+            if (videoId == null) return;
+
+            Intent intent = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("vnd.youtube:" + videoId));
+
+            intent.setPackage("com.google.android.youtube");
+
+            try {
+                context.startActivity(intent);
+            } catch (Exception e) {
+
+                // If YouTube app not installed, open in browser
+                Intent webIntent = new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://www.youtube.com/watch?v=" + videoId));
+
+                context.startActivity(webIntent);
+            }
+        });
     }
 
     @Override
