@@ -24,6 +24,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
+import android.widget.ImageView;
 public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHolder> {
 
     private Context context;
@@ -168,6 +169,19 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
             String timeAgo = getTimeAgo(video.getSnippet().getPublishedAt());
             holder.tvPublished.setText(timeAgo);
         }
+
+
+
+        holder.imgDownload.setOnClickListener(v -> {
+
+            String videoId = video.getId();
+            if (videoId == null) return;
+
+            String url = "https://www.sosyoutube.com/watch?v=" + videoId;
+
+            Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            context.startActivity(browserIntent);
+        });
     }
 
     @Override
@@ -180,6 +194,7 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
         ImageView imgThumbnail;
         TextView tvTitle, tvChannel, tvViews;
         TextView tvPublished;
+        ImageView imgDownload;
 
         public VideoViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -189,6 +204,7 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
             tvChannel = itemView.findViewById(R.id.tvChannel);
             tvViews = itemView.findViewById(R.id.tvViews);
             tvPublished = itemView.findViewById(R.id.tvPublished);
+            imgDownload = itemView.findViewById(R.id.imgDownload);
         }
     }
 }
