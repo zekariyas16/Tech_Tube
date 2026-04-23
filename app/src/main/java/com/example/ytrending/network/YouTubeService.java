@@ -8,10 +8,11 @@ import retrofit2.http.Query;
 
 public interface YouTubeService {
 
-    @GET("videos")
-    Call<YouTubeResponse> getTrendingVideos(
+    @GET("search")
+    Call<YouTubeResponse> searchVideos(
             @Query("part") String part,
-            @Query("chart") String chart,
+            @Query("q") String query,
+            @Query("type") String type,
             @Query("regionCode") String regionCode,
             @Query("maxResults") int maxResults,
             @Query("pageToken") String pageToken,

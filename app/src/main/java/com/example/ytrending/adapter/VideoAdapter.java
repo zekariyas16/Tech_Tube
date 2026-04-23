@@ -43,64 +43,8 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
         return new VideoViewHolder(view);
     }
 
-    private String formatViews(String viewCountStr) {
 
-        try {
-            long views = Long.parseLong(viewCountStr);
 
-            if (views >= 1_000_000_000) {
-                return String.format("%.1fB", views / 1_000_000_000.0);
-            } else if (views >= 1_000_000) {
-                return String.format("%.1fM", views / 1_000_000.0);
-            } else if (views >= 1_000) {
-                return String.format("%.1fK", views / 1_000.0);
-            } else {
-                return String.valueOf(views);
-            }
-
-        } catch (Exception e) {
-            return viewCountStr; // fallback
-        }
-    }
-
-    private String getTimeAgo(String publishedAt) {
-
-        try {
-            SimpleDateFormat sdf =
-                    new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault());
-            sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
-
-            Date videoDate = sdf.parse(publishedAt);
-            long videoTime = videoDate.getTime();
-            long currentTime = System.currentTimeMillis();
-
-            long diff = currentTime - videoTime;
-
-            long seconds = diff / 1000;
-            long minutes = seconds / 60;
-            long hours = minutes / 60;
-            long days = hours / 24;
-
-            if (days > 365) {
-                return (days / 365) + " years ago";
-            } else if (days > 30) {
-                return (days / 30) + " months ago";
-            } else if (days > 7) {
-                return (days / 7) + " weeks ago";
-            } else if (days > 0) {
-                return days + " days ago";
-            } else if (hours > 0) {
-                return hours + " hours ago";
-            } else if (minutes > 0) {
-                return minutes + " minutes ago";
-            } else {
-                return "Just now";
-            }
-
-        } catch (ParseException e) {
-            return "";
-        }
-    }
 
     @Override
     public void onBindViewHolder(@NonNull VideoViewHolder holder, int position) {
@@ -128,21 +72,11 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
             }
         }
 
-        if (video.getStatistics() != null &&
-                video.getStatistics().getViewCount() != null) {
-
-            String rawViews = video.getStatistics().getViewCount();
-            String formattedViews = formatViews(rawViews);
-
-            holder.tvViews.setText("Views: " + formattedViews);
-
-        } else {
-            holder.tvViews.setText("Views: Not available");
-        }
 
         holder.itemView.setOnClickListener(v -> {
 
-            String videoId = video.getId();
+
+            String videoId = video.getVideoId();
 
             if (videoId == null) return;
 
@@ -163,18 +97,9 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
             }
         });
 
-        if (video.getSnippet() != null &&
-                video.getSnippet().getPublishedAt() != null) {
-
-            String timeAgo = getTimeAgo(video.getSnippet().getPublishedAt());
-            holder.tvPublished.setText(timeAgo);
-        }
-
-
-
         holder.imgDownload.setOnClickListener(v -> {
 
-            String videoId = video.getId();
+            String videoId = video.getVideoId();
             if (videoId == null) return;
 
             String url = "https://www.sosyoutube.com/watch?v=" + videoId;

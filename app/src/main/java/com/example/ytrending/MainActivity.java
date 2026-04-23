@@ -90,7 +90,7 @@ public class MainActivity extends AppCompatActivity {
                 nextPageToken = null;
                 isLastPage = false;
 
-                fetchTrendingVideos(null);
+                fetchEducationVideos(null);
             }
 
             @Override
@@ -123,7 +123,7 @@ public class MainActivity extends AppCompatActivity {
                     if ((visibleItemCount + firstVisibleItemPosition) >= totalItemCount
                             && firstVisibleItemPosition >= 0) {
 
-                        fetchTrendingVideos(nextPageToken);
+                        fetchEducationVideos(nextPageToken);
                     }
                 }
             }
@@ -137,13 +137,13 @@ public class MainActivity extends AppCompatActivity {
             nextPageToken = null;
             isLastPage = false;
 
-            fetchTrendingVideos(null);
+            fetchEducationVideos(null);
         });
 
-        fetchTrendingVideos(null);
+        fetchEducationVideos(null);
     }
 
-    private void fetchTrendingVideos(String pageToken) {
+/*private void fetchTrendingVideos(String pageToken) {
 
         if (isLoading) return;
 
@@ -153,7 +153,7 @@ public class MainActivity extends AppCompatActivity {
                 .getClient()
                 .create(YouTubeService.class);
 
-        Call<YouTubeResponse> call = service.getTrendingVideos(
+        Call<YouTubeResponse> call = service.fetchEducationVideos(
                 "snippet,statistics",
                 "mostPopular",
                 selectedCountryCode,
@@ -173,9 +173,8 @@ public class MainActivity extends AppCompatActivity {
                     List<VideoItem> newVideos = response.body().getItems();
 
                     for (VideoItem video : newVideos) {
-                        if (isValidVideo(video)) {
-                            videoList.add(video);
-                        }
+                        videoList.addAll(response.body().getItems());
+                        adapter.notifyDataSetChanged();
                     }
 
                     adapter.notifyDataSetChanged();
@@ -195,8 +194,8 @@ public class MainActivity extends AppCompatActivity {
                 swipeRefreshLayout.setRefreshing(false);
             }
         });
-    }
-    private boolean isValidVideo(VideoItem video) {
+    }*/
+  /*  private boolean isValidVideo(VideoItem video) {
 
         if (video == null) return false;
 
@@ -219,7 +218,7 @@ public class MainActivity extends AppCompatActivity {
             return false;
 
         return true;
-    }
+    }*/
     private String getUserCountryCode() {
 
         String countryCode = Locale.getDefault().getCountry();
@@ -230,6 +229,72 @@ public class MainActivity extends AppCompatActivity {
 
         return countryCode;
     }
+    private void fetchEducationVideos(String pageToken) {
 
+        if (isLoading) return;
 
+        isLoading = true;
+
+        YouTubeService service = RetrofitClient
+                .getClient()
+                .create(YouTubeService.class);
+
+        Call<YouTubeResponse> call = service.searchVideos(
+                "snippet",
+                getTechQuery(),
+                "video",
+                selectedCountryCode,
+                10,
+                pageToken,
+                API_KEY
+        );
+
+        call.enqueue(new Callback<YouTubeResponse>() {
+            @Override
+            public void onResponse(Call<YouTubeResponse> call, Response<YouTubeResponse> response) {
+
+                isLoading = false;
+
+                if (response.isSuccessful() && response.body() != null) {
+
+                    List<VideoItem> items = response.body().getItems();
+
+                    Log.d("SEARCH_DEBUG", "Items size: " + items.size());
+
+                    videoList.addAll(items);
+                    adapter.notifyDataSetChanged();
+
+                    nextPageToken = response.body().getNextPageToken();
+                }
+
+                swipeRefreshLayout.setRefreshing(false);
+            }
+
+            @Override
+            public void onFailure(Call<YouTubeResponse> call, Throwable t) {
+                isLoading = false;
+                swipeRefreshLayout.setRefreshing(false);
+                Log.e("SEARCH_ERROR", t.getMessage());
+            }
+        });
+    }
+    private String getTechQuery() {
+
+        String[] techTopics = {
+                "computer science tutorial",
+                "java programming tutorial",
+                "android development",
+                "machine learning explained",
+                "data structures and algorithms",
+                "software engineering lecture",
+                "cybersecurity basics",
+                "artificial intelligence explained",
+                "web development tutorial",
+                "cloud computing tutorial"
+        };
+
+        int randomIndex = (int) (Math.random() * techTopics.length);
+
+        return techTopics[randomIndex];
+    }
 }
