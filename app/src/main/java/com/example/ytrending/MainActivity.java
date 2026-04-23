@@ -25,6 +25,8 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.chip.Chip;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -37,72 +39,45 @@ public class MainActivity extends AppCompatActivity {
 
     private boolean isLoading = false;
     private boolean isLastPage = false;
-    private Spinner spinnerCountry;
-    private String selectedCountryCode = "US";
     private SwipeRefreshLayout swipeRefreshLayout;
+    private String selectedTopicType = "programming";
+    private ChipGroup chipGroup;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        Log.d("COUNTRY_CODE", getUserCountryCode());
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        spinnerCountry = findViewById(R.id.spinnerCountry);
         swipeRefreshLayout = findViewById(R.id.swipeRefresh);
-
-        final String[] countryNames = {
-                "United States",
-                "Ethiopia",
-                "India",
-                "United Kingdom",
-                "Nigeria",
-                "Morocco",
-                "Japan",
-                "South Korea"
-        };
-
-        final String[] countryCodes = {
-                "US",
-                "ET",
-                "IN",
-                "GB",
-                "NG",
-                "MA",
-                "JP",
-                "KR"
-        };
-
-        ArrayAdapter<String> adapterSpinner =
-                new ArrayAdapter<>(this,
-                        android.R.layout.simple_spinner_dropdown_item,
-                        countryNames);
-
-        spinnerCountry.setAdapter(adapterSpinner);
-        spinnerCountry.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-
-                selectedCountryCode = countryCodes[position];
-
-                // Reset list
-                videoList.clear();
-                adapter.notifyDataSetChanged();
-
-                nextPageToken = null;
-                isLastPage = false;
-
-                fetchEducationVideos(null);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
 
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         adapter = new VideoAdapter(this, videoList);
         recyclerView.setAdapter(adapter);
+        chipGroup = findViewById(R.id.chipGroup);
+
+        chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+
+            if (checkedIds.isEmpty()) return;
+
+            int selectedId = checkedIds.get(0);
+
+            if (selectedId == R.id.chipProgramming) {
+                selectedTopicType = "programming";
+            } else if (selectedId == R.id.chipAI) {
+                selectedTopicType = "ai";
+            } else if (selectedId == R.id.chipWeb) {
+                selectedTopicType = "web";
+            } else if (selectedId == R.id.chipAndroid) {
+                selectedTopicType = "android";
+            }
+
+            // Reset list
+            Log.d("CHIP_DEBUG", "Selected: " + selectedTopicType);
+            resetAndReload();
+        });
+
         recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
 
             @Override
@@ -143,6 +118,19 @@ public class MainActivity extends AppCompatActivity {
         fetchEducationVideos(null);
     }
 
+    private void resetAndReload() {
+
+        swipeRefreshLayout.setRefreshing(false);
+
+        isLoading = false;
+        isLastPage = false;
+        nextPageToken = null;
+
+        videoList.clear();
+        adapter.notifyDataSetChanged();
+
+        fetchEducationVideos(null);
+    }
 /*private void fetchTrendingVideos(String pageToken) {
 
         if (isLoading) return;
@@ -219,19 +207,10 @@ public class MainActivity extends AppCompatActivity {
 
         return true;
     }*/
-    private String getUserCountryCode() {
 
-        String countryCode = Locale.getDefault().getCountry();
-
-        if (countryCode == null || countryCode.isEmpty()) {
-            return "US"; // fallback
-        }
-
-        return countryCode;
-    }
     private void fetchEducationVideos(String pageToken) {
-
-        if (isLoading) return;
+        Log.d("FETCH_CALLED", "Fetching with topic: " + selectedTopicType);
+        if (isLoading && pageToken != null) return;
 
         isLoading = true;
 
@@ -241,9 +220,8 @@ public class MainActivity extends AppCompatActivity {
 
         Call<YouTubeResponse> call = service.searchVideos(
                 "snippet",
-                getTechQuery(),
+                getTechQueryByType(selectedTopicType),
                 "video",
-                selectedCountryCode,
                 10,
                 pageToken,
                 API_KEY
@@ -278,23 +256,53 @@ public class MainActivity extends AppCompatActivity {
             }
         });
     }
-    private String getTechQuery() {
+    private String getTechQueryByType(String type) {
 
-        String[] techTopics = {
-                "computer science tutorial",
-                "java programming tutorial",
-                "android development",
-                "machine learning explained",
-                "data structures and algorithms",
-                "software engineering lecture",
-                "cybersecurity basics",
-                "artificial intelligence explained",
-                "web development tutorial",
-                "cloud computing tutorial"
-        };
+        String[] topics;
 
-        int randomIndex = (int) (Math.random() * techTopics.length);
+        switch (type) {
 
-        return techTopics[randomIndex];
+            case "ai":
+                topics = new String[]{
+                        "machine learning explained",
+                        "artificial intelligence tutorial",
+                        "deep learning basics",
+                        "neural networks explained",
+                        "AI for beginners"
+                };
+                break;
+
+            case "web":
+                topics = new String[]{
+                        "web development tutorial",
+                        "react js tutorial",
+                        "frontend development basics",
+                        "backend development nodejs",
+                        "full stack web development"
+                };
+                break;
+
+            case "android":
+                topics = new String[]{
+                        "android development tutorial",
+                        "android studio tutorial",
+                        "kotlin android app",
+                        "build android app step by step",
+                        "jetpack compose tutorial"
+                };
+                break;
+
+            default: // programming
+                topics = new String[]{
+                        "java programming tutorial",
+                        "data structures and algorithms",
+                        "software engineering lecture",
+                        "computer science tutorial",
+                        "python programming tutorial"
+                };
+        }
+
+        int randomIndex = (int) (Math.random() * topics.length);
+        return topics[randomIndex];
     }
 }

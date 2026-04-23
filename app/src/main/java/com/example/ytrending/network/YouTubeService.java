@@ -13,7 +13,6 @@ public interface YouTubeService {
             @Query("part") String part,
             @Query("q") String query,
             @Query("type") String type,
-            @Query("regionCode") String regionCode,
             @Query("maxResults") int maxResults,
             @Query("pageToken") String pageToken,
             @Query("key") String apiKey
