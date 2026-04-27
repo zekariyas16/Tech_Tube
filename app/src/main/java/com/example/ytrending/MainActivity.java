@@ -25,8 +25,14 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.chip.Chip;
+import android.view.Menu;
+import android.view.MenuItem;
+import androidx.appcompat.widget.SearchView;
+import androidx.appcompat.widget.Toolbar;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -42,7 +48,44 @@ public class MainActivity extends AppCompatActivity {
     private SwipeRefreshLayout swipeRefreshLayout;
     private String selectedTopicType = "programming";
     private ChipGroup chipGroup;
+    private String currentQuery = null;
 
+    private void setupSearch(SearchView searchView) {
+
+        searchView.setQueryHint("Search tech videos...");
+
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+
+                currentQuery = query;
+
+                resetAndReload();
+
+                searchView.clearFocus();
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                return false;
+            }
+        });
+    }
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+
+        MenuItem searchItem = menu.findItem(R.id.action_search);
+        SearchView searchView = (SearchView) searchItem.getActionView();
+
+        setupSearch(searchView);
+
+        return true;
+
+
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,24 +100,34 @@ public class MainActivity extends AppCompatActivity {
         recyclerView.setAdapter(adapter);
         chipGroup = findViewById(R.id.chipGroup);
 
-        chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+        Toolbar toolbar = findViewById(R.id.topAppBar);
+        setSupportActionBar(toolbar);
 
-            if (checkedIds.isEmpty()) return;
+        chipGroup.setOnCheckedChangeListener((group, checkedId) -> {
 
-            int selectedId = checkedIds.get(0);
+            if (checkedId == View.NO_ID) return;
 
-            if (selectedId == R.id.chipProgramming) {
+            if (checkedId == R.id.chipProgramming) {
                 selectedTopicType = "programming";
-            } else if (selectedId == R.id.chipAI) {
+            } else if (checkedId == R.id.chipAI) {
                 selectedTopicType = "ai";
-            } else if (selectedId == R.id.chipWeb) {
+            } else if (checkedId == R.id.chipWeb) {
                 selectedTopicType = "web";
-            } else if (selectedId == R.id.chipAndroid) {
+            } else if (checkedId == R.id.chipAndroid) {
                 selectedTopicType = "android";
+            } else if (checkedId == R.id.chipData) {
+                selectedTopicType = "data";
+            } else if (checkedId == R.id.chipSecurity) {
+                selectedTopicType = "security";
+            } else if (checkedId == R.id.chipDevOps) {
+                selectedTopicType = "devops";
+            } else if (checkedId == R.id.chipCloud) {
+                selectedTopicType = "cloud";
             }
 
-            // Reset list
             Log.d("CHIP_DEBUG", "Selected: " + selectedTopicType);
+            currentQuery = null;
+
             resetAndReload();
         });
 
@@ -220,7 +273,9 @@ public class MainActivity extends AppCompatActivity {
 
         Call<YouTubeResponse> call = service.searchVideos(
                 "snippet",
-                getTechQueryByType(selectedTopicType),
+                (currentQuery != null && !currentQuery.isEmpty())
+                        ? currentQuery
+                        : getTechQueryByType(selectedTopicType),
                 "video",
                 10,
                 pageToken,
@@ -264,41 +319,67 @@ public class MainActivity extends AppCompatActivity {
 
             case "ai":
                 topics = new String[]{
-                        "machine learning explained",
-                        "artificial intelligence tutorial",
-                        "deep learning basics",
-                        "neural networks explained",
-                        "AI for beginners"
+                        "machine learning tutorial",
+                        "deep learning explained",
+                        "neural networks basics",
+                        "AI projects tutorial"
                 };
                 break;
 
             case "web":
                 topics = new String[]{
-                        "web development tutorial",
                         "react js tutorial",
-                        "frontend development basics",
+                        "frontend development tutorial",
                         "backend development nodejs",
-                        "full stack web development"
+                        "full stack development"
                 };
                 break;
 
             case "android":
                 topics = new String[]{
                         "android development tutorial",
-                        "android studio tutorial",
-                        "kotlin android app",
-                        "build android app step by step",
+                        "kotlin android tutorial",
                         "jetpack compose tutorial"
                 };
                 break;
 
-            default: // programming
+            case "data":
+                topics = new String[]{
+                        "data science tutorial",
+                        "python pandas tutorial",
+                        "data analysis project"
+                };
+                break;
+
+            case "security":
+                topics = new String[]{
+                        "cybersecurity basics",
+                        "ethical hacking tutorial",
+                        "network security tutorial"
+                };
+                break;
+
+            case "devops":
+                topics = new String[]{
+                        "devops tutorial",
+                        "docker tutorial",
+                        "kubernetes basics"
+                };
+                break;
+
+            case "cloud":
+                topics = new String[]{
+                        "aws tutorial",
+                        "azure tutorial",
+                        "cloud computing basics"
+                };
+                break;
+
+            default:
                 topics = new String[]{
                         "java programming tutorial",
                         "data structures and algorithms",
-                        "software engineering lecture",
-                        "computer science tutorial",
-                        "python programming tutorial"
+                        "software engineering lecture"
                 };
         }
 
