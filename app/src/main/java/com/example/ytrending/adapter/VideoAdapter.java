@@ -107,6 +107,13 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
             Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             context.startActivity(browserIntent);
         });
+        if (video.getSnippet() != null &&
+                video.getSnippet().getPublishedAt() != null) {
+
+            holder.tvPublished.setText(
+                    getTimeAgo(video.getSnippet().getPublishedAt())
+            );
+        }
     }
 
     @Override
@@ -130,6 +137,37 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
             tvViews = itemView.findViewById(R.id.tvViews);
             tvPublished = itemView.findViewById(R.id.tvPublished);
             imgDownload = itemView.findViewById(R.id.imgDownload);
+        }
+    }
+    private String getTimeAgo(String publishedAt) {
+
+        try {
+            SimpleDateFormat sdf =
+                    new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault());
+            sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
+
+            Date videoDate = sdf.parse(publishedAt);
+            long videoTime = videoDate.getTime();
+            long currentTime = System.currentTimeMillis();
+
+            long diff = currentTime - videoTime;
+
+            long seconds = diff / 1000;
+            long minutes = seconds / 60;
+            long hours = minutes / 60;
+            long days = hours / 24;
+
+            if (days > 365) return (days / 365) + " years ago";
+            if (days > 30) return (days / 30) + " months ago";
+            if (days > 7) return (days / 7) + " weeks ago";
+            if (days > 0) return days + " days ago";
+            if (hours > 0) return hours + " hours ago";
+            if (minutes > 0) return minutes + " minutes ago";
+
+            return "Just now";
+
+        } catch (Exception e) {
+            return "";
         }
     }
 }

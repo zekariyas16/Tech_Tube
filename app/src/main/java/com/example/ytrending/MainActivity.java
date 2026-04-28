@@ -19,24 +19,27 @@ import java.util.List;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import java.util.Locale;
+
 import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.Spinner;
+
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.chip.Chip;
+
 import android.view.Menu;
 import android.view.MenuItem;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
+import com.example.ytrending.network.GroqRetrofitClient;
+import com.example.ytrending.network.GroqService;
+import com.example.ytrending.model.GroqRequest;
+import com.example.ytrending.model.GroqResponse;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final String API_KEY = "AIzaSyB9Gq4p4xa2Qz6P-eokasVPoPvpRMOvYvg";
+    private static final String GROQ_API_KEY = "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";
+
 
     private RecyclerView recyclerView;
     private VideoAdapter adapter;
@@ -59,9 +62,10 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean onQueryTextSubmit(String query) {
 
-                currentQuery = query;
-
-                resetAndReload();
+                if (query == null || query.trim().isEmpty())
+                    return false;
+                swipeRefreshLayout.setRefreshing(true);
+                classifyWithGroq(query);
 
                 searchView.clearFocus();
                 return true;
@@ -183,6 +187,87 @@ public class MainActivity extends AppCompatActivity {
         adapter.notifyDataSetChanged();
 
         fetchEducationVideos(null);
+    }
+
+    private void classifyWithGroq(String query) {
+
+        GroqService service = GroqRetrofitClient
+                .getClient()
+                .create(GroqService.class);
+
+        GroqRequest request = new GroqRequest(query);
+
+        Call<GroqResponse> call =
+                service.classifyQuery("Bearer " + GROQ_API_KEY, request);
+
+        call.enqueue(new retrofit2.Callback<GroqResponse>() {
+            @Override
+            public void onResponse(Call<GroqResponse> call,
+                                   Response<GroqResponse> response) {
+
+
+                if (!response.isSuccessful()) {
+                    try {
+                        String error = response.errorBody() != null
+                                ? response.errorBody().string()
+                                : "No error body";
+                    } catch (Exception e) {
+                    }
+
+                    showInvalidSearchMessage();
+                    return;
+                }
+
+                if (response.body() == null) {
+                    showInvalidSearchMessage();
+                    return;
+                }
+
+                String answer = response.body()
+                        .getChoices()
+                        .get(0)
+                        .getMessage()
+                        .getContent();
+
+                String cleanAnswer = answer.trim().toLowerCase();
+
+                if (cleanAnswer.contains("yes")) {
+                    proceedWithSearch(query);
+                } else {
+                    showInvalidSearchMessage();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<GroqResponse> call, Throwable t) {
+                showInvalidSearchMessage();
+            }
+        });
+    }
+
+    private void proceedWithSearch(String query) {
+        swipeRefreshLayout.setRefreshing(false);
+        currentQuery = query;
+
+        isLoading = false;
+        isLastPage = false;
+        nextPageToken = null;
+
+        videoList.clear();
+        adapter.notifyDataSetChanged();
+
+        fetchEducationVideos(null);
+    }
+
+    private void showInvalidSearchMessage() {
+        swipeRefreshLayout.setRefreshing(false);
+        runOnUiThread(() ->
+                android.widget.Toast.makeText(
+                        MainActivity.this,
+                        "Only technology-related searches are allowed.",
+                        android.widget.Toast.LENGTH_LONG
+                ).show()
+        );
     }
 /*private void fetchTrendingVideos(String pageToken) {
 
