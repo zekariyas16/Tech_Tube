@@ -1,6 +1,7 @@
 package com.example.ytrending.network;
 
 import com.example.ytrending.model.YouTubeResponse;
+import com.example.ytrending.model.VideoStatsResponse;
 
 import retrofit2.Call;
 import retrofit2.http.GET;
@@ -15,6 +16,12 @@ public interface YouTubeService {
             @Query("type") String type,
             @Query("maxResults") int maxResults,
             @Query("pageToken") String pageToken,
+            @Query("key") String apiKey
+    );
+    @GET("videos")
+    Call<VideoStatsResponse> getVideoStatistics(
+            @Query("part") String part,
+            @Query("id") String videoIds,
             @Query("key") String apiKey
     );
 }

@@ -114,6 +114,14 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
                     getTimeAgo(video.getSnippet().getPublishedAt())
             );
         }
+
+        if (video.getStatistics() != null &&
+                video.getStatistics().getViewCount() != null) {
+
+            holder.tvViews.setText(
+                    formatViews(video.getStatistics().getViewCount()) + " views"
+            );
+        }
     }
 
     @Override
@@ -168,6 +176,27 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHol
 
         } catch (Exception e) {
             return "";
+        }
+    }
+
+    private String formatViews(String viewCountStr) {
+
+        try {
+            long views = Long.parseLong(viewCountStr);
+
+            if (views >= 1_000_000_000)
+                return String.format("%.1fB", views / 1_000_000_000.0);
+
+            if (views >= 1_000_000)
+                return String.format("%.1fM", views / 1_000_000.0);
+
+            if (views >= 1_000)
+                return String.format("%.1fK", views / 1_000.0);
+
+            return String.valueOf(views);
+
+        } catch (Exception e) {
+            return viewCountStr;
         }
     }
 }

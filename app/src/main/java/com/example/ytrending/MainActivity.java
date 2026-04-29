@@ -34,6 +34,12 @@ import com.example.ytrending.network.GroqRetrofitClient;
 import com.example.ytrending.network.GroqService;
 import com.example.ytrending.model.GroqRequest;
 import com.example.ytrending.model.GroqResponse;
+import java.util.HashMap;
+import java.util.Map;
+import com.example.ytrending.model.VideoStatsItem;
+import com.example.ytrending.model.VideoStatsResponse;
+import com.example.ytrending.model.Statistics;
+
 
 public class MainActivity extends AppCompatActivity {
 
@@ -129,7 +135,6 @@ public class MainActivity extends AppCompatActivity {
                 selectedTopicType = "cloud";
             }
 
-            Log.d("CHIP_DEBUG", "Selected: " + selectedTopicType);
             currentQuery = null;
 
             resetAndReload();
@@ -269,85 +274,65 @@ public class MainActivity extends AppCompatActivity {
                 ).show()
         );
     }
-/*private void fetchTrendingVideos(String pageToken) {
+    private void fetchStatisticsForVideos(List<VideoItem> items) {
 
-        if (isLoading) return;
+        StringBuilder idsBuilder = new StringBuilder();
 
-        isLoading = true;
+        for (VideoItem item : items) {
+            if (item.getVideoId() != null) {
+                idsBuilder.append(item.getVideoId()).append(",");
+            }
+        }
+
+        if (idsBuilder.length() == 0) return;
+
+        String ids = idsBuilder.substring(0, idsBuilder.length() - 1);
 
         YouTubeService service = RetrofitClient
                 .getClient()
                 .create(YouTubeService.class);
 
-        Call<YouTubeResponse> call = service.fetchEducationVideos(
-                "snippet,statistics",
-                "mostPopular",
-                selectedCountryCode,
-                10,
-                pageToken,
+        Call<VideoStatsResponse> call = service.getVideoStatistics(
+                "statistics",
+                ids,
                 API_KEY
         );
 
-        call.enqueue(new Callback<YouTubeResponse>() {
+        call.enqueue(new Callback<VideoStatsResponse>() {
             @Override
-            public void onResponse(Call<YouTubeResponse> call, Response<YouTubeResponse> response) {
-
-                isLoading = false;
+            public void onResponse(Call<VideoStatsResponse> call,
+                                   Response<VideoStatsResponse> response) {
 
                 if (response.isSuccessful() && response.body() != null) {
 
-                    List<VideoItem> newVideos = response.body().getItems();
+                    Map<String, Statistics> statsMap = new HashMap<>();
 
-                    for (VideoItem video : newVideos) {
-                        videoList.addAll(response.body().getItems());
-                        adapter.notifyDataSetChanged();
+                    for (VideoStatsItem item : response.body().getItems()) {
+                        statsMap.put(item.getId(), item.getStatistics());
+                    }
+
+                    for (VideoItem video : videoList) {
+                        if (video.getVideoId() != null &&
+                                statsMap.containsKey(video.getVideoId())) {
+
+                            video.setStatistics(
+                                    statsMap.get(video.getVideoId())
+                            );
+                        }
                     }
 
                     adapter.notifyDataSetChanged();
-
-                    nextPageToken = response.body().getNextPageToken();
-
-                    if (nextPageToken == null) {
-                        isLastPage = true;
-                    }
                 }
-                swipeRefreshLayout.setRefreshing(false);
             }
 
             @Override
-            public void onFailure(Call<YouTubeResponse> call, Throwable t) {
-                isLoading = false;
-                swipeRefreshLayout.setRefreshing(false);
+            public void onFailure(Call<VideoStatsResponse> call, Throwable t) {
             }
         });
-    }*/
-  /*  private boolean isValidVideo(VideoItem video) {
+    }
 
-        if (video == null) return false;
-
-        // Check snippet
-        if (video.getSnippet() == null) return false;
-
-        if (video.getSnippet().getThumbnails() == null) return false;
-
-        String thumbnailUrl = video.getSnippet()
-                .getThumbnails()
-                .getBestThumbnailUrl();
-
-        if (thumbnailUrl == null || thumbnailUrl.isEmpty())
-            return false;
-
-        // Check statistics
-        if (video.getStatistics() == null) return false;
-
-        if (video.getStatistics().getViewCount() == null)
-            return false;
-
-        return true;
-    }*/
 
     private void fetchEducationVideos(String pageToken) {
-        Log.d("FETCH_CALLED", "Fetching with topic: " + selectedTopicType);
         if (isLoading && pageToken != null) return;
 
         isLoading = true;
@@ -380,6 +365,7 @@ public class MainActivity extends AppCompatActivity {
                     Log.d("SEARCH_DEBUG", "Items size: " + items.size());
 
                     videoList.addAll(items);
+                    fetchStatisticsForVideos(items);
                     adapter.notifyDataSetChanged();
 
                     nextPageToken = response.body().getNextPageToken();
