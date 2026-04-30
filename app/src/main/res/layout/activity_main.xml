@@ -15,6 +15,7 @@
             android:layout_height="?attr/actionBarSize"
             android:background="@color/dark_bg"
             android:title="Tech Tube"
+            android:layout_marginTop="20dp"
             android:titleTextColor="@android:color/white"/>
 
     </com.google.android.material.appbar.AppBarLayout>
