@@ -1,4 +1,4 @@
-package com.example.ytrending.model;
+package com.example.Tech_Tube.model;
 
 import java.util.ArrayList;
 import java.util.List;

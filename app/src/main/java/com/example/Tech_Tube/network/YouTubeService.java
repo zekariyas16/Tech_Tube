@@ -1,7 +1,7 @@
-package com.example.ytrending.network;
+package com.example.Tech_Tube.network;
 
-import com.example.ytrending.model.YouTubeResponse;
-import com.example.ytrending.model.VideoStatsResponse;
+import com.example.Tech_Tube.model.YouTubeResponse;
+import com.example.Tech_Tube.model.VideoStatsResponse;
 
 import retrofit2.Call;
 import retrofit2.http.GET;

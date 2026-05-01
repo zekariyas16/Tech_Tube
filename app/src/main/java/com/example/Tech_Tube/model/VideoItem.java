@@ -1,7 +1,7 @@
-package com.example.ytrending.model;
+package com.example.Tech_Tube.model;
 
 import com.google.gson.annotations.SerializedName;
-import com.example.ytrending.model.Statistics;
+
 public class VideoItem {
 
     @SerializedName("id")

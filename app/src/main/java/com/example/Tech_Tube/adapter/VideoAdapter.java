@@ -1,4 +1,4 @@
-package com.example.ytrending.adapter;
+package com.example.Tech_Tube.adapter;
 
 
 import android.content.Context;
@@ -12,19 +12,18 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
-import com.example.ytrending.R;
-import com.example.ytrending.model.VideoItem;
+import com.example.Tech_Tube.R;
+import com.example.Tech_Tube.model.VideoItem;
 
 import java.util.List;
 import android.content.Intent;
 import android.net.Uri;
 
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
-import android.widget.ImageView;
+
 public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VideoViewHolder> {
 
     private Context context;

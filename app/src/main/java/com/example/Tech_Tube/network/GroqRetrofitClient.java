@@ -1,20 +1,16 @@
-package com.example.ytrending.network;
+package com.example.Tech_Tube.network;
 
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-
-/*Sends HTTP requests (GET, POST)
-Converts JSON → Java objects
-Handles background threading automatically*/
-public class RetrofitClient {
+public class GroqRetrofitClient {
 
     private static Retrofit retrofit;
 
     public static Retrofit getClient() {
         if (retrofit == null) {
             retrofit = new Retrofit.Builder()
-                    .baseUrl("https://www.googleapis.com/youtube/v3/")
+                    .baseUrl("https://api.groq.com/openai/v1/")
                     .addConverterFactory(GsonConverterFactory.create())
                     .build();
         }

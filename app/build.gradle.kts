@@ -13,7 +13,7 @@ android {
         load(FileInputStream(rootProject.file("local.properties")))
     }
 
-    namespace = "com.example.ytrending"
+    namespace = "com.example.Tech_Tube"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -39,7 +39,7 @@ android {
                 "\"${localProperties["GROQ_API_KEY"]}\""
             )
 
-            applicationId = "com.example.ytrending"
+            applicationId = "com.example.Tech_Tube"
             minSdk = 24
             targetSdk = 36
             versionCode = 1

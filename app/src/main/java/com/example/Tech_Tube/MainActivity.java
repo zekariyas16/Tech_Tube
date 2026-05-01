@@ -1,4 +1,4 @@
-package com.example.ytrending;
+package com.example.Tech_Tube;
 
 import android.os.Bundle;
 import android.util.Log;
@@ -7,11 +7,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.ytrending.adapter.VideoAdapter;
-import com.example.ytrending.model.VideoItem;
-import com.example.ytrending.model.YouTubeResponse;
-import com.example.ytrending.network.RetrofitClient;
-import com.example.ytrending.network.YouTubeService;
+import com.example.Tech_Tube.adapter.VideoAdapter;
+import com.example.Tech_Tube.model.VideoItem;
+import com.example.Tech_Tube.model.YouTubeResponse;
+import com.example.Tech_Tube.network.RetrofitClient;
+import com.example.Tech_Tube.network.YouTubeService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,15 +30,15 @@ import android.view.Menu;
 import android.view.MenuItem;
 import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
-import com.example.ytrending.network.GroqRetrofitClient;
-import com.example.ytrending.network.GroqService;
-import com.example.ytrending.model.GroqRequest;
-import com.example.ytrending.model.GroqResponse;
+import com.example.Tech_Tube.network.GroqRetrofitClient;
+import com.example.Tech_Tube.network.GroqService;
+import com.example.Tech_Tube.model.GroqRequest;
+import com.example.Tech_Tube.model.GroqResponse;
 import java.util.HashMap;
 import java.util.Map;
-import com.example.ytrending.model.VideoStatsItem;
-import com.example.ytrending.model.VideoStatsResponse;
-import com.example.ytrending.model.Statistics;
+import com.example.Tech_Tube.model.VideoStatsItem;
+import com.example.Tech_Tube.model.VideoStatsResponse;
+import com.example.Tech_Tube.model.Statistics;
 
 
 public class MainActivity extends AppCompatActivity {
