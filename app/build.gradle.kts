@@ -1,8 +1,18 @@
+import java.util.Properties
+import java.io.FileInputStream
 plugins {
     alias(libs.plugins.android.application)
 }
 
 android {
+    buildFeatures {
+        buildConfig = true
+    }//BuildConfig generation can be disabled by default. but for a custombuildConfigField, it must explicitly be enable .
+
+    val localProperties = Properties().apply {
+        load(FileInputStream(rootProject.file("local.properties")))
+    }
+
     namespace = "com.example.ytrending"
     compileSdk {
         version = release(36) {
@@ -10,31 +20,49 @@ android {
         }
     }
 
+    /* "Creating  a BuildConfig field named API_KEY for YOUTUBE api call
+    and assign it the value stored in local.properties under API_KEY"*/
+
     defaultConfig {
-        applicationId = "com.example.ytrending"
-        minSdk = 24
-        targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        buildConfigField(
+            "String",
+            "API_KEY",
+            "\"${localProperties["API_KEY"]}\""
+        )
+        /* "Creating  a BuildConfig field named GROQ_API_KEY for GROQ api call
+    and assign it the value stored in local.properties under GROQ_API_KEY"*/
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+        defaultConfig {
+            buildConfigField(
+                "String",
+                "GROQ_API_KEY",
+                "\"${localProperties["GROQ_API_KEY"]}\""
             )
+
+            applicationId = "com.example.ytrending"
+            minSdk = 24
+            targetSdk = 36
+            versionCode = 1
+            versionName = "1.0"
+
+            testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        }
+
+        buildTypes {
+            release {
+                isMinifyEnabled = false
+                proguardFiles(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    "proguard-rules.pro"
+                )
+            }
+        }
+        compileOptions {
+            sourceCompatibility = JavaVersion.VERSION_11
+            targetCompatibility = JavaVersion.VERSION_11
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
 }
-
 dependencies {
     implementation(libs.appcompat)
     implementation(libs.material)

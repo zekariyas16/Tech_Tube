@@ -43,10 +43,6 @@ import com.example.ytrending.model.Statistics;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String API_KEY = "AIzaSyB9Gq4p4xa2Qz6P-eokasVPoPvpRMOvYvg";
-    private static final String GROQ_API_KEY = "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";
-
-
     private RecyclerView recyclerView;
     private VideoAdapter adapter;
     private List<VideoItem> videoList = new ArrayList<>();
@@ -203,7 +199,7 @@ public class MainActivity extends AppCompatActivity {
         GroqRequest request = new GroqRequest(query);
 
         Call<GroqResponse> call =
-                service.classifyQuery("Bearer " + GROQ_API_KEY, request);
+                service.classifyQuery("Bearer " +  BuildConfig.GROQ_API_KEY, request);
 
         call.enqueue(new retrofit2.Callback<GroqResponse>() {
             @Override
@@ -295,7 +291,7 @@ public class MainActivity extends AppCompatActivity {
         Call<VideoStatsResponse> call = service.getVideoStatistics(
                 "statistics",
                 ids,
-                API_KEY
+                BuildConfig.API_KEY
         );
 
         call.enqueue(new Callback<VideoStatsResponse>() {
@@ -349,7 +345,7 @@ public class MainActivity extends AppCompatActivity {
                 "video",
                 10,
                 pageToken,
-                API_KEY
+                BuildConfig.API_KEY
         );
 
         call.enqueue(new Callback<YouTubeResponse>() {
