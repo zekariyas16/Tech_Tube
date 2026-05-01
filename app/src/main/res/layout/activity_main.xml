@@ -18,6 +18,7 @@
             android:layout_marginTop="20dp"
             android:titleTextColor="@android:color/white"/>
 
+
     </com.google.android.material.appbar.AppBarLayout>
 <LinearLayout
     android:layout_width="match_parent"

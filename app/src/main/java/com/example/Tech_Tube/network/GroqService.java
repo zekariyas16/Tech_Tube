@@ -13,6 +13,6 @@ public interface GroqService {
     @POST("chat/completions")
     Call<GroqResponse> classifyQuery(
             @Header("Authorization") String authHeader,
-            @Body GroqRequest request
+            @Body Object request
     );
 }

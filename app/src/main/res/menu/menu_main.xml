@@ -8,6 +8,10 @@
         android:icon="@android:drawable/ic_menu_search"
         app:showAsAction="always|collapseActionView"
         app:actionViewClass="androidx.appcompat.widget.SearchView"/>
+    <item
+        android:id="@+id/action_chat"
+        android:icon="@drawable/ic_chat"
+        app:showAsAction="always"/>
 
 </menu>
 

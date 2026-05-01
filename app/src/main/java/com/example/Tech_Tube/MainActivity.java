@@ -39,7 +39,7 @@ import java.util.Map;
 import com.example.Tech_Tube.model.VideoStatsItem;
 import com.example.Tech_Tube.model.VideoStatsResponse;
 import com.example.Tech_Tube.model.Statistics;
-
+import android.content.Intent;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -91,6 +91,16 @@ public class MainActivity extends AppCompatActivity {
         return true;
 
 
+    }
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+
+        if (item.getItemId() == R.id.action_chat) {
+            startActivity(new Intent(this, ChatActivity.class));
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
