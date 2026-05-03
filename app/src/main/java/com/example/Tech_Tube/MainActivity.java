@@ -40,6 +40,7 @@ import com.example.Tech_Tube.model.VideoStatsItem;
 import com.example.Tech_Tube.model.VideoStatsResponse;
 import com.example.Tech_Tube.model.Statistics;
 import android.content.Intent;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -118,6 +119,11 @@ public class MainActivity extends AppCompatActivity {
 
         Toolbar toolbar = findViewById(R.id.topAppBar);
         setSupportActionBar(toolbar);
+        ExtendedFloatingActionButton askGroqBtn = findViewById(R.id.btnAskGroq);
+
+        askGroqBtn.setOnClickListener(v ->
+                startActivity(new Intent(this, ChatActivity.class))
+        );
 
         chipGroup.setOnCheckedChangeListener((group, checkedId) -> {
 

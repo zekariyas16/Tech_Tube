@@ -119,6 +119,22 @@
             android:layout_height="match_parent"/>
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-
 </LinearLayout>
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/btnAskGroq"
+        android:layout_width="wrap_content"
+        android:layout_height="56dp"
+        android:text="Ask GroqAI"
+        android:textSize="25sp"
+        android:textAllCaps="false"
+        android:textColor="@android:color/white"
+        android:textStyle="bold"
+        android:icon="@drawable/ic_chat"
+        android:iconTint="@android:color/white"
+        android:backgroundTint="@color/dark_surface"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="28dp"
+        android:elevation="10dp"
+        app:strokeColor="@color/accent_blue"
+        app:strokeWidth="1.5dp"/>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
