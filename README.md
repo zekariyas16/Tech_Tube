@@ -1,62 +1,80 @@
 # Tech_Tube
 
-Tech_Tube is an Android application designed for exploring technology-related YouTube videos. It features AI-powered search validation, category-based filtering, and a smooth user experience for discovering tech content.
+Tech_Tube is a feature-rich Android application designed for developers and technology enthusiasts to explore and discover high-quality tech content from YouTube. The app leverages AI to ensure search relevance and provides a specialized environment for tech-focused video consumption.
 
-## Features
+## 🚀 Features
 
-- **AI-Powered Search**: Uses Groq AI (Llama 3.1) to classify search queries and ensure only technology-related searches are processed.
-- **Category Filtering**: Quick access to various tech domains including:
-    - Programming
-    - AI
-    - Web Development
-    - Android Development
-    - Data Science
-    - Cybersecurity
-    - DevOps
-    - Cloud Computing
-- **Infinite Scrolling**: Automatically loads more videos as you scroll down the list.
-- **Video Details**: Displays essential information such as channel name, view counts (formatted), and how long ago the video was published.
-- **Seamless Integration**:
-    - Opens videos directly in the YouTube app (or browser if the app is not installed).
-    - Includes a shortcut to external video tools for additional options.
-- **Swipe-to-Refresh**: Easily refresh the video list with a simple pull-down gesture.
+-   **AI-Powered Search Validation**: Integrated with **Groq AI (Llama 3.1)** to intelligently classify search queries, ensuring only technology-related results are processed.
+-   **AI Chat Assistant**: A built-in technology assistant that can answer your tech questions and discuss topics directly within the app.
+-   **Category-Based Filtering**: Quick access to curated tech domains using a sleek Chip interface:
+    -   Programming & Software Engineering
+    -   Artificial Intelligence & Machine Learning
+    -   Web & Mobile Development (Android/React)
+    -   Data Science & Analytics
+    -   Cybersecurity & Ethical Hacking
+    -   DevOps & Cloud Computing (AWS/Azure)
+-   **Dynamic Video Discovery**:
+    -   **Infinite Scrolling**: Seamlessly load more videos as you explore.
+    -   **Swipe-to-Refresh**: Quickly update the feed with the latest content.
+    -   **Real-time Statistics**: View formatted view counts and relative upload times (e.g., "2 days ago").
+-   **Seamless Integration**:
+    -   Directly launches videos in the YouTube app for the best viewing experience.
+    -   Fallback to web browser if the YouTube app is unavailable.
+    -   External tool integration via a dedicated shortcut for additional video options.
 
-## Tech Stack
+## 🛠 Tech Stack
 
-- **Language**: Java
-- **Networking**: [Retrofit 2](https://square.github.io/retrofit/) & [OkHttp](https://square.github.io/okhttp/)
-- **Image Loading**: [Glide](https://github.com/bumptech/glide)
-- **JSON Parsing**: [Gson](https://github.com/google/gson)
-- **UI Components**: [Material Design Components](https://material.io/develop/android)
-- **Architecture**: MVC (Model-View-Controller) pattern
+-   **Language**: Java
+-   **Networking**:
+    -   [Retrofit 2](https://square.github.io/retrofit/) & [OkHttp](https://square.github.io/okhttp/) for API communication.
+-   **Image Loading**: [Glide](https://github.com/bumptech/glide) for efficient thumbnail caching and display.
+-   **JSON Parsing**: [Gson](https://github.com/google/gson) for handling YouTube and Groq API responses.
+-   **UI/UX**:
+    -   [Material Design 3](https://m3.material.io/) Components.
+    -   `SwipeRefreshLayout` for intuitive content refreshing.
+    -   `RecyclerView` with custom adapters for smooth list performance.
+-   **Architecture**: MVC (Model-View-Controller) pattern.
 
-## Project Structure
+## 📂 Project Structure
 
-- `app/src/main/java/com/example/Tech_Tube/`
-    - `network/`: Retrofit clients and service interfaces for YouTube and Groq APIs.
-    - `model/`: Data models for API responses.
-    - `adapter/`: RecyclerView adapter for the video list.
-    - `MainActivity.java`: Main entry point and UI logic.
-- `app/src/main/res/`: Layout files and resources.
+```text
+app/src/main/java/com/example/Tech_Tube/
+├── adapter/          # RecyclerView adapters for Videos and Chat
+├── model/            # Data models for YouTube and Groq API responses
+├── network/          # Retrofit service interfaces and API clients
+├── MainActivity.java # Main feed, search, and category logic
+└── ChatActivity.java # AI Assistant chat interface and logic
+```
 
-## Setup Instructions
+## ⚙️ Setup Instructions
 
-To run this project, you will need to provide your own API keys.
+To run this project, you will need to provide your own API keys for the services used.
 
-1.  **YouTube Data API Key**: Obtain a key from the [Google Cloud Console](https://console.cloud.google.com/).
-2.  **Groq API Key**: Obtain a key from the [Groq Cloud Console](https://console.groq.com/).
-3.  **Local Configuration**: Create a `local.properties` file in the root directory of the project (if it doesn't already exist) and add the following lines:
+1.  **YouTube Data API Key**:
+    -   Create a project in the [Google Cloud Console](https://console.cloud.google.com/).
+    -   Enable the "YouTube Data API v3".
+    -   Generate an API Key.
 
-    ```properties
-    API_KEY=YOUR_YOUTUBE_API_KEY
-    GROQ_API_KEY=YOUR_GROQ_API_KEY
-    ```
+2.  **Groq API Key**:
+    -   Sign up at the [Groq Cloud Console](https://console.groq.com/).
+    -   Generate a new API Key for the Llama 3.1 model.
 
-4.  **Build and Run**: Open the project in Android Studio, sync Gradle, and run the app on an emulator or physical device.
+3.  **Local Configuration**:
+    -   Create a `local.properties` file in the root directory of the project.
+    -   Add your keys:
+        ```properties
+        API_KEY=YOUR_YOUTUBE_API_KEY
+        GROQ_API_KEY=YOUR_GROQ_API_KEY
+        ```
 
-## Testing
+4.  **Build and Run**:
+    -   Open the project in **Android Studio**.
+    -   Sync the project with Gradle files.
+    -   Run on an emulator or a physical Android device.
 
-You can run the unit tests using the following command:
+## 🧪 Testing
+
+The project includes unit tests for core models and utilities. You can run them via Android Studio or the command line:
 
 ```bash
 ./gradlew test
